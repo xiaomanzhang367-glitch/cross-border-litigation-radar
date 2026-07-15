@@ -90,25 +90,12 @@ def test_llm_detect_is_stub():
         detect_by_llm("anything")
 
 
-def test_pipeline_on_sample_data_finds_expected_dockets(db_session, monkeypatch):
+def test_pipeline_on_sample_data_finds_expected_dockets(db_session):
     """End-to-end mini: ingest samples → enrich → verify ≥3 dockets flagged China."""
-    from app import db as db_mod
     from app.enrich.run_enrich import enrich_all
     from app.ingest.courtlistener import ingest_samples
 
-    class _NoClose:
-        def __init__(self, real):
-            self._r = real
-
-        def close(self):
-            pass
-
-        def __getattr__(self, name):
-            return getattr(self._r, name)
-
-    monkeypatch.setattr(db_mod, "SessionLocal", lambda: _NoClose(db_session))
-
-    ingest_samples()
-    counts = enrich_all()
+    ingest_samples(session=db_session)
+    counts = enrich_all(session=db_session)
     assert counts["scanned"] == 5
     assert counts["china_hits"] >= 3, counts

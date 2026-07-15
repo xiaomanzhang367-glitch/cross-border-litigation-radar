@@ -235,15 +235,17 @@ def upsert_parties(db: Session, docket: Docket, parties: list[dict[str, Any]]) -
     return n
 
 
-def ingest_samples() -> dict[str, int]:
+def ingest_samples(session: "Session | None" = None) -> dict[str, int]:
     """Fallback path: no token → load built-in sample dockets so the pipeline
     can be demoed end-to-end. See app/ingest/samples.py."""
-    from app.db import SessionLocal
+    from sqlalchemy.orm import Session  # noqa: F401
 
+    from app.db import SessionLocal
     from app.ingest.samples import SAMPLE_COURTS, SAMPLE_DOCKETS
 
     counts = {"dockets": 0, "parties": 0, "courts": 0}
-    db = SessionLocal()
+    db = session or SessionLocal()
+    own_session = session is None
     try:
         for c in SAMPLE_COURTS:
             upsert_court(db, c)
@@ -256,7 +258,8 @@ def ingest_samples() -> dict[str, int]:
             counts["parties"] += upsert_parties(db, docket_row, parties)
         db.commit()
     finally:
-        db.close()
+        if own_session:
+            db.close()
     return counts
 
 

@@ -4,16 +4,17 @@ from __future__ import annotations
 import argparse
 import logging
 
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import Session, selectinload
 
 from app.db import SessionLocal
 from app.enrich.china_detector import score_docket
 from app.models import ChinaSignal, Docket
 
 
-def enrich_all(reset: bool = False) -> dict[str, int]:
+def enrich_all(reset: bool = False, session: Session | None = None) -> dict[str, int]:
     counts = {"scanned": 0, "china_hits": 0, "written": 0}
-    db = SessionLocal()
+    db = session or SessionLocal()
+    own_session = session is None
     try:
         q = db.query(Docket).options(selectinload(Docket.parties))
         for docket in q.all():
@@ -45,7 +46,8 @@ def enrich_all(reset: bool = False) -> dict[str, int]:
             counts["written"] += 1
         db.commit()
     finally:
-        db.close()
+        if own_session:
+            db.close()
     return counts
 
 

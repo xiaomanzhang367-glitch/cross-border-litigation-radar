@@ -83,21 +83,8 @@ def test_client_raises_401_when_unauthorized():
     asyncio.run(go())
 
 
-def test_ingest_samples_populates_db(db_session, monkeypatch):
-    from app import db as db_mod
-
-    class _NoCloseSession:
-        def __init__(self, real):
-            self._real = real
-
-        def close(self):
-            pass
-
-        def __getattr__(self, name):
-            return getattr(self._real, name)
-
-    monkeypatch.setattr(db_mod, "SessionLocal", lambda: _NoCloseSession(db_session))
-    counts = ingest_samples()
+def test_ingest_samples_populates_db(db_session):
+    counts = ingest_samples(session=db_session)
     assert counts["dockets"] == 5
     assert counts["courts"] == 4
     assert counts["parties"] >= 12
