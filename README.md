@@ -49,12 +49,12 @@ cd backend
 这会：
 - 用内置样本数据 (`app/ingest/samples.py`) 灌入 5 起案件（Nintendo/Sunpower/LV/Acme/SEC）
 - 跑一遍 enrich（中国主体识别）+ 打分
-- 建 demo 账号 `demo@radar.local` / `demo1234`
+- 建 demo 账号 `demo@example.com` / `demo1234`
 - 加两个关注词（Shenzhen、Zhejiang）
 - 入驻 3 家合作律所
 - 派单预警（SMTP 未配 → 邮件正文打印到控制台）
 
-登录 `http://localhost:5173/login` 用 `demo@radar.local` / `demo1234` 即可查看看板。
+登录 `http://localhost:5173/login` 用 `demo@example.com` / `demo1234` 即可查看看板。
 
 ---
 

@@ -23,7 +23,7 @@ from app.notify.dispatch import scan_and_dispatch  # noqa: E402
 from app.scoring.run_scoring import score_all  # noqa: E402
 from app.security import hash_password  # noqa: E402
 
-DEMO_EMAIL = "demo@radar.local"
+DEMO_EMAIL = "demo@example.com"
 DEMO_PASSWORD = "demo1234"
 
 
