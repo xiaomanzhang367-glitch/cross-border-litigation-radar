@@ -212,6 +212,25 @@ class UsccRecord(Base, TimestampMixin):
     party: Mapped["Party | None"] = relationship("Party", back_populates="uscc_record")
 
 
+class ChinaRelatedCompany(Base, TimestampMixin):
+    """SEC EDGAR 中概股 / VIE / 中国相关公司名单.
+    源自 SEC 全文检索 country=CN 和 country=E9 (Cayman, 中概股 VIE 常用注册地).
+    """
+
+    __tablename__ = "china_related_companies"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    cik: Mapped[str] = mapped_column(String(16), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(500), index=True)
+    tickers: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    country: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    state_of_incorporation: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    sic: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    sic_description: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    business_address: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    mailing_address: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    via_offshore: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 class ServiceDefectChecklist(Base, TimestampMixin):
     __tablename__ = "service_defect_checklists"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

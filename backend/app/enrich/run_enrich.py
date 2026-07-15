@@ -4,12 +4,42 @@ from __future__ import annotations
 import argparse
 import logging
 
+import re
+
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import SessionLocal
 from app.enrich.china_detector import score_docket
 from app.enrich.uscc_lookup import lookup_china_entity
-from app.models import ChinaSignal, Docket, Party, UsccRecord
+from app.models import ChinaRelatedCompany, ChinaSignal, Docket, Party, UsccRecord
+
+
+def _build_sec_matcher(db: Session):
+    """Preload all SEC china-related company names, return a fast matcher.
+
+    Matches on normalized substring: `PDD HOLDINGS INC` matches within
+    `PDD HOLDINGS INC. et al.`. Handles case-insensitive.
+    """
+    rows = db.query(ChinaRelatedCompany).all()
+    if not rows:
+        return None
+
+    index: list[tuple[str, dict]] = []
+    for r in rows:
+        stem = re.sub(r"[^a-z0-9]+", " ", (r.name or "").lower()).strip()
+        stem = re.sub(r"\s+(inc|corp|corporation|ltd|limited|holdings|group|co)\b.*$", "", stem)
+        stem = stem.strip()
+        if len(stem) < 4:
+            continue
+        index.append((stem, {"cik": r.cik, "name": r.name, "via_offshore": r.via_offshore}))
+
+    def match(name_normed_lower: str) -> dict | None:
+        for stem, meta in index:
+            if stem in name_normed_lower:
+                return meta
+        return None
+
+    return match
 
 
 def _upsert_uscc(db: Session, party: Party, result) -> UsccRecord:
@@ -37,11 +67,12 @@ def enrich_all(
     db = session or SessionLocal()
     own_session = session is None
     try:
+        sec_matcher = _build_sec_matcher(db)
         q = db.query(Docket).options(selectinload(Docket.parties))
         for docket in q.all():
             counts["scanned"] += 1
             parties = [{"name": p.name, "party_type": p.party_type} for p in docket.parties]
-            signal = score_docket(parties, case_name=docket.case_name)
+            signal = score_docket(parties, case_name=docket.case_name, sec_matcher=sec_matcher)
 
             existing = db.query(ChinaSignal).filter_by(docket_id=docket.id).one_or_none()
             if existing and not reset:

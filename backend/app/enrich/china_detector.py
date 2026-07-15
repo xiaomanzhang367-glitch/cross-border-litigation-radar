@@ -142,10 +142,24 @@ def _pinyin_ratio(name: str) -> float:
     return syllables / max(chars, 1)
 
 
-def detect_china_entity(name: str, docket_context: str | None = None) -> ChinaVerdict:
+def detect_china_entity(
+    name: str,
+    docket_context: str | None = None,
+    sec_matcher=None,  # callable: (norm_name) -> dict|None; injected to avoid tight coupling
+) -> ChinaVerdict:
     reasons: list[str] = []
     weight = 0.0
     norm = _normalize(name)
+
+    # (G) SEC EDGAR 中概股名单 - 极强信号 (公开财报文件披露的中国相关公司)
+    if sec_matcher:
+        sec_hit = sec_matcher(norm)
+        if sec_hit:
+            weight += 0.35
+            offshore_note = " (via 开曼 VIE)" if sec_hit.get("via_offshore") else ""
+            reasons.append(
+                f"SEC EDGAR 中概股名单命中: {sec_hit.get('name')} CIK {sec_hit.get('cik')}{offshore_note}"
+            )
 
     # (A) explicit place-name (very strong)
     place_hit = None
@@ -212,10 +226,11 @@ def detect_by_llm(name: str, docket_context: str | None = None) -> dict:
 
 # --- Docket-level roll-up ------------------------------------------------
 
-def score_docket(parties: list[dict], case_name: str | None = None) -> dict:
+def score_docket(parties: list[dict], case_name: str | None = None, sec_matcher=None) -> dict:
     """Roll up party-level verdicts into a docket-level signal.
 
     parties: [{'name': str, 'party_type': 'defendant'|'plaintiff'|...}]
+    sec_matcher: optional callable (norm_name -> dict|None) for SEC EDGAR check
     Returns dict matching ChinaSignal columns.
     """
     hits: list[dict] = []
@@ -225,7 +240,7 @@ def score_docket(parties: list[dict], case_name: str | None = None) -> dict:
         role = (p.get("party_type") or "").lower()
         if role and "defendant" not in role:
             continue
-        v = detect_china_entity(p["name"], docket_context=case_name)
+        v = detect_china_entity(p["name"], docket_context=case_name, sec_matcher=sec_matcher)
         if v.is_china:
             hits.append({"name": p["name"], "confidence": v.confidence, "reasons": v.reasons})
             all_reasons.extend([f"[{p['name']}] {r}" for r in v.reasons])
