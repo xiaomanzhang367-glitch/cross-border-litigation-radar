@@ -13,13 +13,13 @@ const PASSWORD = "demo1234";
 test.describe("Cross-Border Litigation Radar — end-to-end", () => {
   test("login redirects to dashboard and shows seeded dockets", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.getByText("跨境司法风险预警")).toBeVisible();
+    await expect(page.getByText("跨境司法风险预警").first()).toBeVisible();
     await page.getByTestId("login-email").fill(EMAIL);
     await page.getByTestId("login-password").fill(PASSWORD);
     await page.getByTestId("login-submit").click();
 
     await expect(page).toHaveURL("/");
-    await expect(page.getByText("案件看板")).toBeVisible();
+    await expect(page.getByText("案件看板").first()).toBeVisible();
 
     // At least 4 China-defendant dockets seeded
     const rows = page.getByTestId("dockets-list").locator("a");
