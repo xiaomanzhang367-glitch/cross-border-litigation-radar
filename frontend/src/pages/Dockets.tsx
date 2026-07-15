@@ -1,10 +1,30 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import { HelpCircle } from "lucide-react";
 import { api } from "../lib/api";
 import type { DocketListResponse } from "../lib/types";
 import { TierBadge } from "../components/TierBadge";
+import Tour from "../components/Tour";
 import { daysUntil, formatDate } from "../lib/utils";
+
+function InlineHint({ text }: { text: string }) {
+  const [show, setShow] = useState(false);
+  return (
+    <span
+      className="relative inline-flex"
+      onMouseEnter={() => setShow(true)}
+      onMouseLeave={() => setShow(false)}
+    >
+      <HelpCircle className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 ml-1" />
+      {show && (
+        <span className="absolute left-1/2 -translate-x-1/2 top-full mt-1 z-40 whitespace-pre-line text-[11px] leading-snug bg-slate-800 text-slate-100 rounded-md px-2.5 py-1.5 w-64 shadow-xl">
+          {text}
+        </span>
+      )}
+    </span>
+  );
+}
 
 const TIER_OPTIONS = ["ALL", "CRITICAL", "HIGH", "MID", "LOW"] as const;
 type TierOpt = (typeof TIER_OPTIONS)[number];
@@ -28,9 +48,13 @@ export default function Dockets() {
 
   return (
     <div className="p-8 max-w-7xl mx-auto">
+      <Tour />
       <div className="flex items-baseline justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">案件看板</h1>
+          <h1 className="text-2xl font-semibold text-slate-900 flex items-center">
+            案件看板
+            <InlineHint text={"卡片按立案日期倒序。红色 CRITICAL 是高危 + 时限最紧的，优先处理。\n·点任一卡片进入详情 + 抗辩清单\n·顶部筛选器组合使用效果最好"} />
+          </h1>
           <p className="text-sm text-slate-500 mt-1">
             美国联邦及州法院新立案 · AI 识别中国被告 · 实时风险分级
           </p>
@@ -43,7 +67,11 @@ export default function Dockets() {
       {/* Filters */}
       <div className="bg-white rounded-lg border border-slate-200 p-4 mb-4 flex flex-wrap gap-3 items-center">
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-500">风险等级：</span>
+          <span className="text-xs text-slate-500 inline-flex items-center">
+            风险等级
+            <InlineHint text={"6 因子加权评分：\n· 案由类别 (IP/反垄断/证券 25 分)\n· 中国被告置信度 (至多 30 分)\n· Schedule A 打假案 (15 分)\n· 高活跃法院 (10 分)\n· 被告数量 (至多 10 分)\n· 答辩期紧迫 (至多 10 分)\n阈值 81+ CRITICAL / 56-80 HIGH / 31-55 MID / <31 LOW"} />
+            ：
+          </span>
           {TIER_OPTIONS.map((t) => (
             <button
               key={t}
@@ -88,7 +116,7 @@ export default function Dockets() {
           return (
             <Link
               key={d.id}
-              to={`/dockets/${d.id}`}
+              to={`/app/dockets/${d.id}`}
               data-testid={`docket-row-${d.id}`}
               className="block bg-white rounded-lg border border-slate-200 p-4 hover:shadow-sm hover:border-brand-300"
             >

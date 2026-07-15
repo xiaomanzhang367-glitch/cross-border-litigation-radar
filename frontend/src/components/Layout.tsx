@@ -3,10 +3,10 @@ import { useAuth } from "../lib/auth";
 import { AlertTriangle, Bell, Building2, LayoutDashboard, LogOut, ShieldAlert } from "lucide-react";
 
 const nav = [
-  { to: "/", label: "案件看板", icon: LayoutDashboard },
-  { to: "/watchlist", label: "关注列表", icon: Bell },
-  { to: "/alerts", label: "预警", icon: AlertTriangle },
-  { to: "/law-firm", label: "律所工作台", icon: Building2 },
+  { to: "/app", label: "案件看板", icon: LayoutDashboard, end: true },
+  { to: "/app/watchlist", label: "关注列表", icon: Bell, end: false },
+  { to: "/app/alerts", label: "预警", icon: AlertTriangle, end: false },
+  { to: "/app/law-firm", label: "律所工作台", icon: Building2, end: false },
 ];
 
 export default function Layout() {
@@ -17,7 +17,7 @@ export default function Layout() {
     <div className="min-h-screen flex bg-slate-50">
       <aside className="w-60 shrink-0 bg-white border-r border-slate-200 flex flex-col">
         <div className="px-5 py-5 border-b border-slate-100">
-          <Link to="/" className="flex items-center gap-2">
+          <Link to="/app" className="flex items-center gap-2">
             <ShieldAlert className="w-6 h-6 text-brand-600" />
             <div className="leading-tight">
               <div className="font-semibold text-slate-900 text-sm">
@@ -30,11 +30,11 @@ export default function Layout() {
           </Link>
         </div>
         <nav className="flex-1 py-3">
-          {nav.map(({ to, label, icon: Icon }) => (
+          {nav.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
-              end={to === "/"}
+              end={end}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-5 py-2.5 text-sm ${
                   isActive

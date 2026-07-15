@@ -18,7 +18,7 @@ export default function Register() {
     setBusy(true);
     try {
       await register(email, password, displayName || undefined);
-      navigate("/");
+      navigate("/app");
     } catch (e) {
       setErr(apiErrorMessage(e));
     } finally {

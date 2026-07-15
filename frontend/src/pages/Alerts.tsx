@@ -40,7 +40,7 @@ export default function AlertsPage() {
                   )}
                 </div>
                 <Link
-                  to={`/dockets/${a.docket_id}`}
+                  to={`/app/dockets/${a.docket_id}`}
                   className="text-sm font-medium text-slate-900 hover:text-brand-600"
                 >
                   {a.docket?.case_name ?? `Docket #${a.docket_id}`}

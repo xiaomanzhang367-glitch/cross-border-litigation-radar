@@ -17,7 +17,7 @@ export default function Login() {
     setBusy(true);
     try {
       await login(email, password);
-      navigate("/");
+      navigate("/app");
     } catch (e) {
       setErr(apiErrorMessage(e));
     } finally {
