@@ -16,6 +16,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 
 from app.enrich.run_enrich import enrich_all
 from app.ingest.courtlistener import run_ingest
+from app.ingest.state_courts import ingest_all as ingest_state_courts
 from app.notify.dispatch import scan_and_dispatch
 from app.scoring.run_scoring import score_all
 
@@ -28,11 +29,13 @@ def run_pipeline(days: int = 7, limit: int = 100, force_samples: bool = False) -
     ingest_counts = asyncio.run(
         run_ingest(days=days, limit=limit, fetch_parties=True, force_samples=force_samples)
     )
+    state_counts = ingest_state_courts()
     enrich_counts = enrich_all(reset=True)
     score_counts = score_all()
     dispatch_counts = scan_and_dispatch()
     out = {
-        "ingest": ingest_counts,
+        "ingest_federal": ingest_counts,
+        "ingest_state": state_counts,
         "enrich": enrich_counts,
         "score": score_counts,
         "dispatch": dispatch_counts,

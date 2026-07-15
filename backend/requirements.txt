@@ -13,6 +13,7 @@ python-jose[cryptography]==3.3.0
 apscheduler==3.10.4
 pypinyin==0.53.0
 rapidfuzz==3.10.1
+juriscraper
 aiosmtplib==3.0.2
 email-validator==2.2.0
 pytest==8.3.4
