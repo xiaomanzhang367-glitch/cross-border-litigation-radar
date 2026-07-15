@@ -248,8 +248,9 @@ def ingest_samples() -> dict[str, int]:
         for c in SAMPLE_COURTS:
             upsert_court(db, c)
             counts["courts"] += 1
-        for d in SAMPLE_DOCKETS:
-            parties = d.pop("_sample_parties", []) if "_sample_parties" in d else []
+        for original in SAMPLE_DOCKETS:
+            d = dict(original)  # don't mutate the module-level fixture
+            parties = d.pop("_sample_parties", [])
             docket_row = upsert_docket(db, d)
             counts["dockets"] += 1
             counts["parties"] += upsert_parties(db, docket_row, parties)
