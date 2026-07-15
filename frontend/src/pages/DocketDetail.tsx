@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { useState } from "react";
-import { ArrowLeft, Download, ExternalLink, ScrollText, Scale, Sparkles } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, ScrollText, Scale, Sparkles, CheckCircle2, AlertCircle } from "lucide-react";
 import { api } from "../lib/api";
 import type { DocketDetail, LawFirmOut, ServiceDefectChecklist } from "../lib/types";
 import { TierBadge } from "../components/TierBadge";
@@ -134,22 +134,68 @@ export default function DocketDetailPage() {
       </Card>
 
       <div className="grid md:grid-cols-2 gap-4">
-        {/* parties */}
+        {/* parties + USCC */}
         <Card>
           <h2 className="font-serif text-base font-semibold text-ink-900 mb-3">
             当事人 · {data.parties.length}
           </h2>
-          <ul className="space-y-2 text-sm">
+          <ul className="space-y-3 text-sm">
             {data.parties.map((p) => (
-              <li key={p.id} className="flex items-center gap-2">
-                <Badge
-                  tone={p.party_type?.startsWith("defendant") ? "danger" : "neutral"}
-                  soft
-                  className="text-[10px] uppercase"
-                >
-                  {p.party_type ?? "party"}
-                </Badge>
-                <span className="text-ink-800">{p.name}</span>
+              <li key={p.id}>
+                <div className="flex items-center gap-2">
+                  <Badge
+                    tone={p.party_type?.startsWith("defendant") ? "danger" : "neutral"}
+                    soft
+                    className="text-[10px] uppercase"
+                  >
+                    {p.party_type ?? "party"}
+                  </Badge>
+                  <span className="text-ink-800">{p.name}</span>
+                </div>
+                {p.uscc_record && (
+                  <div className="ml-6 mt-1 text-xs">
+                    {p.uscc_record.matched ? (
+                      <div className="text-ok flex items-start gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                        <div className="text-ink-700">
+                          <span className="text-ok font-medium">工商反查命中</span>
+                          <span className="text-ink-400"> · {p.uscc_record.provider}</span>
+                          <div className="mt-0.5">
+                            {p.uscc_record.name_cn && (
+                              <span className="font-medium text-ink-900">
+                                {p.uscc_record.name_cn}
+                              </span>
+                            )}
+                            {p.uscc_record.uscc && (
+                              <div className="text-ink-500 font-mono text-[11px] mt-0.5">
+                                USCC {p.uscc_record.uscc}
+                              </div>
+                            )}
+                            {(p.uscc_record.province || p.uscc_record.city) && (
+                              <div className="text-ink-500 text-[11px]">
+                                {[p.uscc_record.province, p.uscc_record.city].filter(Boolean).join(" · ")}
+                                {p.uscc_record.company_type && ` · ${p.uscc_record.company_type}`}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      p.uscc_record.manual_verify_url && (
+                        <a
+                          href={p.uscc_record.manual_verify_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-ink-500 hover:text-ink-800"
+                        >
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          未反查到 · 手动到 GSXT 核验
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )
+                    )}
+                  </div>
+                )}
               </li>
             ))}
           </ul>

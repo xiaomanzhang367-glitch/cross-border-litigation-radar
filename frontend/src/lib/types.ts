@@ -13,10 +13,28 @@ export interface Court {
   citation_string: string | null;
 }
 
+export interface UsccRecord {
+  matched: boolean;
+  provider: string;
+  uscc: string | null;
+  name_cn: string | null;
+  province: string | null;
+  city: string | null;
+  address: string | null;
+  legal_representative: string | null;
+  registered_capital: string | null;
+  business_scope: string | null;
+  company_type: string | null;
+  confidence: number;
+  evidence: string[] | null;
+  manual_verify_url: string | null;
+}
+
 export interface Party {
   id: number;
   name: string;
   party_type: string | null;
+  uscc_record: UsccRecord | null;
 }
 
 export interface ChinaSignal {

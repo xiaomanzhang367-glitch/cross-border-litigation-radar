@@ -76,6 +76,12 @@ class Party(Base, TimestampMixin):
     extra: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     docket: Mapped["Docket"] = relationship("Docket", back_populates="parties")
+    uscc_record: Mapped["UsccRecord | None"] = relationship(
+        "UsccRecord",
+        back_populates="party",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
 
 
 class DocketEntry(Base, TimestampMixin):
@@ -177,6 +183,33 @@ class CaseLead(Base, TimestampMixin):
 
     docket: Mapped["Docket"] = relationship("Docket")
     law_firm: Mapped["LawFirm | None"] = relationship("LawFirm")
+
+
+class UsccRecord(Base, TimestampMixin):
+    """工商反查结果缓存 (per party name)."""
+
+    __tablename__ = "uscc_records"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    party_id: Mapped[int | None] = mapped_column(
+        ForeignKey("parties.id"), index=True, nullable=True
+    )
+    query_name: Mapped[str] = mapped_column(String(500), index=True)
+    matched: Mapped[bool] = mapped_column(Boolean, default=False)
+    provider: Mapped[str] = mapped_column(String(32), default="none")
+    uscc: Mapped[str | None] = mapped_column(String(32), index=True, nullable=True)
+    name_cn: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    province: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    city: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    address: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    legal_representative: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    registered_capital: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    business_scope: Mapped[str | None] = mapped_column(Text, nullable=True)
+    company_type: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    evidence: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    manual_verify_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+    party: Mapped["Party | None"] = relationship("Party", back_populates="uscc_record")
 
 
 class ServiceDefectChecklist(Base, TimestampMixin):

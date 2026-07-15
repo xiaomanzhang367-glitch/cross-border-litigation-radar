@@ -8,11 +8,32 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.db import SessionLocal
 from app.enrich.china_detector import score_docket
-from app.models import ChinaSignal, Docket
+from app.enrich.uscc_lookup import lookup_china_entity
+from app.models import ChinaSignal, Docket, Party, UsccRecord
 
 
-def enrich_all(reset: bool = False, session: Session | None = None) -> dict[str, int]:
-    counts = {"scanned": 0, "china_hits": 0, "written": 0}
+def _upsert_uscc(db: Session, party: Party, result) -> UsccRecord:
+    existing = db.query(UsccRecord).filter_by(party_id=party.id).one_or_none()
+    fields = result.to_dict()
+    fields.pop("query_name", None)
+    fields.pop("fetched_at", None)
+    if existing:
+        for k, v in fields.items():
+            setattr(existing, k, v)
+        row = existing
+    else:
+        row = UsccRecord(party_id=party.id, query_name=result.query_name, **fields)
+        db.add(row)
+    db.flush()
+    return row
+
+
+def enrich_all(
+    reset: bool = False,
+    session: Session | None = None,
+    do_uscc: bool = True,
+) -> dict[str, int]:
+    counts = {"scanned": 0, "china_hits": 0, "written": 0, "uscc_hits": 0}
     db = session or SessionLocal()
     own_session = session is None
     try:
@@ -43,6 +64,20 @@ def enrich_all(reset: bool = False, session: Session | None = None) -> dict[str,
                 )
             if signal["is_china"]:
                 counts["china_hits"] += 1
+                if do_uscc:
+                    # 对被判为中国被告的 defendant 逐个反查
+                    for p in docket.parties:
+                        if not (p.party_type or "").lower().startswith("defendant"):
+                            continue
+                        # 只查已被识别为中国被告的
+                        if not any(
+                            mp.get("name") == p.name for mp in (signal.get("matched_parties") or [])
+                        ):
+                            continue
+                        result = lookup_china_entity(p.name)
+                        _upsert_uscc(db, p, result)
+                        if result.matched:
+                            counts["uscc_hits"] += 1
             counts["written"] += 1
         db.commit()
     finally:

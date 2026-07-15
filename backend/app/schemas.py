@@ -41,10 +41,29 @@ class CourtOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class UsccRecordOut(BaseModel):
+    matched: bool
+    provider: str
+    uscc: str | None = None
+    name_cn: str | None = None
+    province: str | None = None
+    city: str | None = None
+    address: str | None = None
+    legal_representative: str | None = None
+    registered_capital: str | None = None
+    business_scope: str | None = None
+    company_type: str | None = None
+    confidence: float = 0.0
+    evidence: list[str] | None = None
+    manual_verify_url: str | None = None
+    model_config = ConfigDict(from_attributes=True)
+
+
 class PartyOut(BaseModel):
     id: int
     name: str
     party_type: str | None
+    uscc_record: UsccRecordOut | None = None
     model_config = ConfigDict(from_attributes=True)
 
 

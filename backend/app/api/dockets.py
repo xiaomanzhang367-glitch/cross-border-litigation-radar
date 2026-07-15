@@ -187,7 +187,7 @@ def get_docket(docket_id: int, db: Session = Depends(get_db)) -> DocketDetail:
         db.query(Docket)
         .options(
             selectinload(Docket.court),
-            selectinload(Docket.parties),
+            selectinload(Docket.parties).selectinload(Party.uscc_record),
             selectinload(Docket.china_signal),
             selectinload(Docket.risk_score),
         )
