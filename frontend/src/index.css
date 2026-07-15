@@ -2,10 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Web fonts — 律所风（Serif 标题 + Inter 正文） */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@500;600;700&display=swap");
+
 :root {
   color-scheme: light;
-  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+  font-family:
+    "Inter", system-ui, -apple-system, "Segoe UI", "PingFang SC",
     "Microsoft YaHei", sans-serif;
+  --serif: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "SimSun", serif;
 }
 
 html, body, #root {
@@ -14,6 +19,39 @@ html, body, #root {
 
 body {
   margin: 0;
-  background: #f8fafc;
-  color: #0f172a;
+  background: #f7f5f0; /* paper */
+  color: #182848;      /* ink-800 */
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 全局：标题走 Serif */
+h1, h2, h3 {
+  font-family: var(--serif);
+  letter-spacing: -0.005em;
+}
+
+/* 让 Serif 数字对齐 */
+h1, h2 { font-feature-settings: "lnum"; }
+
+/* selection color = 温金 */
+::selection {
+  background: #ead089;
+  color: #182848;
+}
+
+/* 全局 focus ring 收敛（Radix 会加 outline，压一下） */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid rgba(74, 100, 142, 0.6);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 打印页：抗辩清单更漂亮 */
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
 }

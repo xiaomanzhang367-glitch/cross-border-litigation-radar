@@ -1,15 +1,27 @@
-import { tierColor, tierLabel } from "../lib/utils";
 import type { RiskScore } from "../lib/types";
+import { Badge } from "./ui/Badge";
 
-export function TierBadge({ tier, score }: { tier: RiskScore["tier"] | null | undefined; score?: number }) {
+const TONE: Record<string, "danger" | "warn" | "gold" | "ok" | "neutral"> = {
+  CRITICAL: "danger",
+  HIGH: "warn",
+  MID: "gold",
+  LOW: "ok",
+};
+
+export function TierBadge({
+  tier,
+  score,
+}: {
+  tier: RiskScore["tier"] | null | undefined;
+  score?: number;
+}) {
+  const tone = tier ? TONE[tier] : "neutral";
   return (
-    <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border ${tierColor(tier)}`}
-    >
-      {tierLabel(tier)}
+    <Badge tone={tone} soft className="gap-1">
+      {tier ?? "—"}
       {score !== undefined && score !== null && (
-        <span className="opacity-70">· {score.toFixed(0)}</span>
+        <span className="opacity-70 font-mono">· {score.toFixed(0)}</span>
       )}
-    </span>
+    </Badge>
   );
 }

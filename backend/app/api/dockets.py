@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session, selectinload
 
@@ -19,6 +20,98 @@ from app.schemas import (
 router = APIRouter(prefix="/api/dockets", tags=["dockets"])
 
 VALID_TIERS = {"LOW", "MID", "HIGH", "CRITICAL"}
+
+
+class StatsTierCount(BaseModel):
+    tier: str
+    count: int
+
+
+class StatsSuitCount(BaseModel):
+    label: str
+    count: int
+
+
+class StatsResponse(BaseModel):
+    total: int
+    china: int
+    critical: int
+    high: int
+    filed_today: int
+    avg_days_to_answer: float | None
+    tiers: list[StatsTierCount]
+    nature_of_suit: list[StatsSuitCount]
+
+
+@router.get("/stats", response_model=StatsResponse)
+def stats(db: Session = Depends(get_db)) -> StatsResponse:
+    total = db.query(func.count(Docket.id)).scalar() or 0
+    china = (
+        db.query(func.count(Docket.id))
+        .join(ChinaSignal)
+        .filter(ChinaSignal.is_china.is_(True))
+        .scalar()
+        or 0
+    )
+    critical = (
+        db.query(func.count(Docket.id))
+        .join(RiskScore)
+        .filter(RiskScore.tier == "CRITICAL")
+        .scalar()
+        or 0
+    )
+    high = (
+        db.query(func.count(Docket.id))
+        .join(RiskScore)
+        .filter(RiskScore.tier == "HIGH")
+        .scalar()
+        or 0
+    )
+    today = datetime.utcnow().date()
+    filed_today = (
+        db.query(func.count(Docket.id))
+        .filter(func.date(Docket.date_filed) == today)
+        .scalar()
+        or 0
+    )
+    now = datetime.utcnow()
+    deadlines = (
+        db.query(RiskScore.answer_deadline)
+        .filter(RiskScore.answer_deadline.isnot(None))
+        .filter(RiskScore.answer_deadline > now)
+        .all()
+    )
+    if deadlines:
+        avg_days = sum((d[0] - now).days for d in deadlines) / len(deadlines)
+    else:
+        avg_days = None
+
+    tier_rows = (
+        db.query(RiskScore.tier, func.count(RiskScore.id))
+        .group_by(RiskScore.tier)
+        .all()
+    )
+    tiers = [StatsTierCount(tier=t or "UNKNOWN", count=c) for t, c in tier_rows]
+
+    suit_rows = (
+        db.query(Docket.nature_of_suit, func.count(Docket.id))
+        .group_by(Docket.nature_of_suit)
+        .order_by(func.count(Docket.id).desc())
+        .limit(6)
+        .all()
+    )
+    nature = [StatsSuitCount(label=s or "Unknown", count=c) for s, c in suit_rows]
+
+    return StatsResponse(
+        total=total,
+        china=china,
+        critical=critical,
+        high=high,
+        filed_today=filed_today,
+        avg_days_to_answer=round(avg_days, 1) if avg_days is not None else None,
+        tiers=tiers,
+        nature_of_suit=nature,
+    )
 
 
 def _to_list_item(d: Docket, defendant_count: int) -> DocketListItem:
