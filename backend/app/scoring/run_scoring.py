@@ -4,16 +4,17 @@ from __future__ import annotations
 import argparse
 import logging
 
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import Session, selectinload
 
 from app.db import SessionLocal
 from app.models import ChinaSignal, Docket, RiskScore
 from app.scoring.risk import score_docket_risk
 
 
-def score_all() -> dict[str, int]:
+def score_all(session: Session | None = None) -> dict[str, int]:
     counts = {"scanned": 0, "tiers": {"LOW": 0, "MID": 0, "HIGH": 0, "CRITICAL": 0}}
-    db = SessionLocal()
+    db = session or SessionLocal()
+    own_session = session is None
     try:
         q = db.query(Docket).options(selectinload(Docket.parties), selectinload(Docket.court))
         for docket in q.all():
@@ -50,7 +51,8 @@ def score_all() -> dict[str, int]:
             counts["tiers"][result.tier] += 1
         db.commit()
     finally:
-        db.close()
+        if own_session:
+            db.close()
     return counts
 
 

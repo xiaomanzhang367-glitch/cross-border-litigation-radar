@@ -8,6 +8,7 @@ httpx==0.28.1
 python-dotenv==1.0.1
 python-multipart==0.0.19
 passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
 python-jose[cryptography]==3.3.0
 apscheduler==3.10.4
 pypinyin==0.53.0
