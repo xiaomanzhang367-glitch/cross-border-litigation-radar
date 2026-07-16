@@ -3,10 +3,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   AlertCircle,
+  BookOpen,
   CheckCircle2,
   Database,
   ExternalLink,
-  Github,
   Radio,
   RefreshCw,
   Terminal,
@@ -357,7 +357,7 @@ export default function Pipeline() {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <Github className="w-4 h-4 text-ink-600" />
+              <BookOpen className="w-4 h-4 text-ink-600" />
               <CardTitle>开源与数据来源致谢</CardTitle>
             </div>
             <CardDescription>
