@@ -279,9 +279,11 @@ async def run_ingest(
             "No COURTLISTENER_TOKEN set — using bundled sample dockets. "
             "Add token to backend/.env to hit live API."
         )
-        return ingest_samples()
+        sc = ingest_samples()
+        sc["_used_samples"] = True
+        return sc
 
-    counts = {"dockets": 0, "parties": 0}
+    counts = {"dockets": 0, "parties": 0, "_used_samples": False}
     async with CourtListenerClient(token=settings.courtlistener_token) as cl:
         db = SessionLocal()
         try:

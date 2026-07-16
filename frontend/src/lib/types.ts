@@ -114,6 +114,66 @@ export interface CaseLeadOut {
   notes: string | null;
 }
 
+export interface SourceCard {
+  source: string;
+  display_name: string;
+  kind: string;
+  homepage: string | null;
+  is_live: boolean;
+  uses_samples: boolean;
+  last_success_at: string | null;
+  last_error_at: string | null;
+  last_error: string | null;
+  last_stats: Record<string, unknown> | null;
+  total_records: number;
+}
+
+export interface RunSummary {
+  id: number;
+  started_at: string;
+  finished_at: string | null;
+  duration_seconds: number | null;
+  status: string;
+  trigger: string;
+  counts: Record<string, unknown> | null;
+  error: string | null;
+}
+
+export interface PipelineStatus {
+  sources: SourceCard[];
+  latest_run: RunSummary | null;
+  now: string;
+}
+
+export interface LineagePartyItem {
+  name: string;
+  party_type: string | null;
+  is_matched_china: boolean;
+  uscc_matched: boolean;
+  uscc_provider: string | null;
+  uscc: string | null;
+  name_cn: string | null;
+  province: string | null;
+  manual_verify_url: string | null;
+}
+
+export interface DocketLineage {
+  docket_id: number;
+  case_name: string;
+  source: string;
+  source_display: string;
+  source_kind: string;
+  court_id: string | null;
+  court_name: string | null;
+  docket_number: string | null;
+  absolute_url: string | null;
+  ingested_at: string;
+  china_signal_reasons: string[];
+  china_confidence: number | null;
+  risk_factors: { factor: string; weight: number; label: string }[] | null;
+  parties: LineagePartyItem[];
+}
+
 export interface ServiceDefectChecklist {
   docket_id: number;
   generated_by: string;

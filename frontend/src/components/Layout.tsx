@@ -1,12 +1,13 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
-import { AlertTriangle, Bell, Building2, LayoutDashboard, LogOut, ScaleIcon, ShieldAlert } from "lucide-react";
+import { Activity, AlertTriangle, Bell, Building2, LayoutDashboard, LogOut, ScaleIcon, ShieldAlert } from "lucide-react";
 
 const nav = [
   { to: "/app", label: "案件看板", icon: LayoutDashboard, end: true },
   { to: "/app/watchlist", label: "关注列表", icon: Bell, end: false },
   { to: "/app/alerts", label: "预警", icon: AlertTriangle, end: false },
   { to: "/app/law-firm", label: "律所工作台", icon: Building2, end: false },
+  { to: "/app/pipeline", label: "数据引擎", icon: Activity, end: false },
 ];
 
 export default function Layout() {

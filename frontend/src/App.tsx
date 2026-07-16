@@ -11,6 +11,7 @@ import DocketDetail from "./pages/DocketDetail";
 import WatchlistPage from "./pages/Watchlist";
 import AlertsPage from "./pages/Alerts";
 import LawFirmPage from "./pages/LawFirm";
+import Pipeline from "./pages/Pipeline";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -46,6 +47,7 @@ export default function App() {
               <Route path="watchlist" element={<WatchlistPage />} />
               <Route path="alerts" element={<AlertsPage />} />
               <Route path="law-firm" element={<LawFirmPage />} />
+              <Route path="pipeline" element={<Pipeline />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

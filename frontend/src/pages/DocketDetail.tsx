@@ -5,6 +5,7 @@ import { ArrowLeft, Download, ExternalLink, ScrollText, Scale, Sparkles, CheckCi
 import { api } from "../lib/api";
 import type { DocketDetail, LawFirmOut, ServiceDefectChecklist } from "../lib/types";
 import { TierBadge } from "../components/TierBadge";
+import { LineageCard } from "../components/LineageCard";
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { Badge } from "../components/ui/Badge";
@@ -240,6 +241,9 @@ export default function DocketDetailPage() {
           )}
         </Card>
       </div>
+
+      {/* lineage */}
+      <LineageCard docketId={data.id} />
 
       {/* checklist */}
       <Card>

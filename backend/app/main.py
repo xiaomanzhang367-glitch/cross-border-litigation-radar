@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import alerts, auth, dockets, law_firms, service_defect, watchlists
+from app.api import alerts, auth, dockets, law_firms, pipeline, service_defect, watchlists
 from app.config import get_settings
 
 settings = get_settings()
@@ -26,6 +26,7 @@ app.include_router(watchlists.router)
 app.include_router(alerts.router)
 app.include_router(law_firms.router)
 app.include_router(service_defect.router)
+app.include_router(pipeline.router)
 
 
 @app.get("/health")

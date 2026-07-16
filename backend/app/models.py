@@ -231,6 +231,41 @@ class ChinaRelatedCompany(Base, TimestampMixin):
     via_offshore: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class PipelineRun(Base, TimestampMixin):
+    """一次 pipeline 执行的元数据 + 各阶段计数, 供 /pipeline 页展示 24h 时间线."""
+
+    __tablename__ = "pipeline_runs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="running", index=True)
+    trigger: Mapped[str] = mapped_column(String(32), default="manual")
+    days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    limit_: Mapped[int | None] = mapped_column("limit", Integer, nullable=True)
+    force_samples: Mapped[bool] = mapped_column(Boolean, default=False)
+    counts: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class IngestSourceStatus(Base, TimestampMixin):
+    """4 个数据源 (CourtListener / Juriscraper / SEC EDGAR / USCC) 的最新状态,
+    供数据引擎面板卡片使用. 每个 source 一行, 每次抓取后 upsert."""
+
+    __tablename__ = "ingest_source_status"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    display_name: Mapped[str] = mapped_column(String(128))
+    kind: Mapped[str] = mapped_column(String(32))  # api / scraper / registry
+    homepage: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    is_live: Mapped[bool] = mapped_column(Boolean, default=False)
+    uses_samples: Mapped[bool] = mapped_column(Boolean, default=False)
+    last_success_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_error_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    last_stats: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    total_records: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class ServiceDefectChecklist(Base, TimestampMixin):
     __tablename__ = "service_defect_checklists"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
